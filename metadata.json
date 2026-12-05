@@ -1,0 +1,6 @@
+{
+  "name": "Tint2Droid",
+  "description": "Linux tint2-faithful taskbar panel, system tray manager, and minimal-permission Android launcher studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
