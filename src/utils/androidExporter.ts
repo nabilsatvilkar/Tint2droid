@@ -3,39 +3,69 @@ import { Tint2Config } from '../types/tint2';
 export function generateAndroidManifestXml(): string {
   return `<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.tint2droid.launcher">
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Strictly 2 permissions: overlay panel drawing & storage for tint2rc + custom icons -->
+    <!-- Draw over other apps: needed to show the panel above everything. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+    <!-- Normal permissions, granted automatically at install: no prompts. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Special access you switch on yourself in Settings (taskbar). -->
     <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Lets the launcher see other launchable apps without QUERY_ALL_PACKAGES. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="false"
         android:label="Tint2Droid"
-        android:requestLegacyExternalStorage="true"
-        android:theme="@style/Theme.Tint2Droid">
+        android:theme="@android:style/Theme.Material.Wallpaper.NoTitleBar">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:clearTaskOnLaunch="true"
             android:stateNotNeeded="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
         <service
             android:name=".Tint2OverlayService"
-            android:enabled="true"
-            android:exported="false" />
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Persistent taskbar overlay panel" />
+        </service>
+
+        <!-- System tray: which apps have notifications (package names only). -->
+        <service
+            android:name=".Tint2NotificationListener"
+            android:exported="true"
+            android:label="Tint2Droid system tray"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>`;
 }
@@ -61,7 +91,6 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.PixelFormat
 import android.os.Build
-import android.os.Environment
 import android.os.IBinder
 import android.provider.Settings
 import android.view.Gravity
@@ -70,10 +99,9 @@ import android.widget.LinearLayout
 import java.io.File
 
 /**
- * Persistent tint2 taskbar & system tray overlay service.
- * Requires ONLY:
- *  1. Settings.canDrawOverlays(context) [SYSTEM_ALERT_WINDOW]
- *  2. Storage access to /sdcard/tint2/ [tint2rc & custom icons]
+ * Simplified sketch of the overlay service, generated from your current panel geometry.
+ * The full launcher (taskbar, tray, executor, battery, clock) lives in the android/ folder
+ * of the repository. tint2rc is imported through the file picker, so no storage permission.
  */
 class Tint2OverlayService : Service() {
 
@@ -90,9 +118,8 @@ class Tint2OverlayService : Service() {
         }
 
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        val tint2Dir = File(Environment.getExternalStorageDirectory(), "tint2")
-        val rcFile = File(tint2Dir, "tint2rc")
-        val iconsDir = File(tint2Dir, "icons")
+        val rcFile = File(filesDir, "tint2rc")
+        val iconsDir = File(filesDir, "icons")
 
         val rcText = if (rcFile.exists()) rcFile.readText() else DEFAULT_TINT2RC
         val density = resources.displayMetrics.density

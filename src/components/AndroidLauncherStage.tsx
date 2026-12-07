@@ -23,6 +23,8 @@ import {
 } from '../types/tint2';
 import { IconResolver } from './IconResolver';
 import { Tint2PanelRenderer } from './Tint2PanelRenderer';
+import portraitWallpaper from '../assets/images/wallpaper_dusk_ridges_1796461134981.jpg';
+import landscapeWallpaper from '../assets/images/wallpaper_slate_arch_1796461135960.jpg';
 
 interface AndroidLauncherStageProps {
   deviceFormFactor: 'phone' | 'tablet';
@@ -47,8 +49,8 @@ interface AndroidLauncherStageProps {
   onGoHome: () => void;
 }
 
-const PORTRAIT_WALLPAPER = '/src/assets/images/wallpaper_dusk_ridges_1796461134981.jpg';
-const LANDSCAPE_WALLPAPER = '/src/assets/images/wallpaper_slate_arch_1796461135960.jpg';
+const PORTRAIT_WALLPAPER = portraitWallpaper;
+const LANDSCAPE_WALLPAPER = landscapeWallpaper;
 
 export const AndroidLauncherStage: React.FC<AndroidLauncherStageProps> = ({
   deviceFormFactor,
@@ -125,7 +127,9 @@ export const AndroidLauncherStage: React.FC<AndroidLauncherStageProps> = ({
     } else if (cmd === 'dumpsys package org.tint2droid.launcher | grep permission') {
       out.push(
         `  android.permission.SYSTEM_ALERT_WINDOW: granted=${permissions.drawOverOtherApps}`,
-        `  android.permission.READ_EXTERNAL_STORAGE: granted=${permissions.storageAccess}`
+        '  android.permission.PACKAGE_USAGE_STATS: special access (Usage access)',
+        '  android.permission.FOREGROUND_SERVICE: granted=true',
+        '  android.permission.ACCESS_NETWORK_STATE: granted=true'
       );
     } else if (cmd === 'help') {
       out.push(

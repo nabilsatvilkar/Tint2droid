@@ -1253,7 +1253,7 @@ export const PanelInspector: React.FC<PanelInspectorProps> = ({
                   <ShieldCheck size={15} className="text-emerald-400 shrink-0" />
                   <span>
                     {codeSubView === 'manifest'
-                      ? 'Declares ONLY SYSTEM_ALERT_WINDOW and Storage permissions plus HOME launcher intent.'
+                      ? 'Declares Draw over apps, the taskbar (Usage access) and tray (Notification access) hooks, plus the HOME launcher intent.'
                       : 'Kotlin WindowManager TYPE_APPLICATION_OVERLAY service synced with your current panel geometry.'}
                   </span>
                 </div>

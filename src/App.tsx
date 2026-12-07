@@ -334,11 +334,11 @@ export default function App() {
         </div>
       </header>
 
-      {/* Workspace Toolbar: Android 2-Permission Scope + Viewport Form Factor */}
+      {/* Workspace Toolbar: Android access + Viewport Form Factor */}
       <div className="border-b border-slate-800/70 bg-[#0f1420] px-6 py-2.5">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="text-slate-400 font-medium">Android Permissions (2 only):</span>
+            <span className="text-slate-400 font-medium">Android access:</span>
 
             <button
               type="button"
@@ -366,9 +366,22 @@ export default function App() {
             >
               <HardDrive size={13} />
               <span>
-                Storage (/sdcard/tint2): {permissions.storageAccess ? 'Allowed' : 'Denied'}
+                Studio storage: {permissions.storageAccess ? 'Allowed' : 'Denied'}
               </span>
             </button>
+
+            <span
+              title="Switch on once in Android Settings so the taskbar can list your recent apps."
+              className="inline-flex items-center px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900 text-slate-400 whitespace-nowrap"
+            >
+              Taskbar: Usage access
+            </span>
+            <span
+              title="Switch on once in Android Settings so the tray can show apps with notifications."
+              className="inline-flex items-center px-2.5 py-1 rounded-md border border-slate-700 bg-slate-900 text-slate-400 whitespace-nowrap"
+            >
+              Tray: Notification access
+            </span>
           </div>
 
           <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-900 border border-slate-800">
